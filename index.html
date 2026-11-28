@@ -154,9 +154,9 @@ footer details p{margin:0 0 8px;overflow-wrap:anywhere}
  <section class="card" aria-label="Find your threshold">
   <h2>Find your threshold</h2>
   <p style="margin:0 0 4px">How much worse is it to <b>miss</b> someone who would benefit than to intervene <b>unnecessarily</b> in someone who would not?</p>
-  <div class="row" style="grid-template-columns:minmax(0,1fr) 4.2em"><input type="range" id="t_k" min="-1.0986" max="4.5951" step="0.001" value="2.1972" aria-label="How much worse is missing a case"><output id="t_vk"></output></div>
+  <div class="row" style="grid-template-columns:minmax(0,1fr) 4.2em"><input type="range" id="t_k" min="-2.1972" max="4.5951" step="0.001" value="2.1972" aria-label="How much worse is missing a case"><output id="t_vk"></output></div>
   <div class="fig picto"><svg id="t_pic" role="img" aria-label="One person who benefits and the unnecessary interventions accepted for them"></svg></div>
-  <p class="piccap"><span><i class="d-tp"></i><b>1</b> benefits</span><span><i class="o-fp"></i><b id="t_nfp"></b> unnecessary interventions accepted</span></p>
+  <p class="piccap" id="t_cap"></p>
   <p class="ptline">Threshold <b id="t_pt"></b></p>
   <ul class="eq"><li id="t_e1"></li><li id="t_e2"></li></ul>
   <details class="why"><summary><span>Why p<sub>t</sub> = harm / (harm + benefit)?</span></summary>
@@ -564,20 +564,25 @@ function rangeBest(rows,lo,hi){let best=null,same=true;
  if(best===null)return'';
  return same?`Across the range ${f2(lo)}–${f2(hi)}: <b>${rows[best].n}</b> is best throughout.`:`Across the range ${f2(lo)}–${f2(hi)}: <b>the best strategy changes</b>, so no strategy is clearly preferable.`}
 function drawPic(){const s=$('t_pic'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
- const n=Math.max(1,Math.min(100,Math.round(1+T.k)));
+ // k >= 1: 1 person who benefits + k unnecessary interventions; k < 1: 1 unnecessary intervention + 1/k people who benefit
+ const k=T.k,flip=k<0.995,many=flip?1/k:k,total=1+many,n=Math.max(1,Math.ceil(total-1e-6)),frac=total-(n-1);
  let best={c:1,sz:0};for(let c=1;c<=n;c++){const r=Math.ceil(n/c),sz=Math.min(W/c,H/(r*1.25));if(sz>best.sz)best={c,sz}}
- const c=best.c,r=Math.ceil(n/c),cw=W/c,rh=Math.min(H/r,best.sz*1.25),sz=Math.min(best.sz,64),ox=(W-c*cw)/2,oy=(H-r*rh)/2;
- let g='';for(let i=0;i<n;i++){const x=ox+(i%c)*cw+cw/2,y=oy+Math.floor(i/c)*rh+rh/2,k=sz/24;
-  g+=i===0?`<use href="#pp" transform="translate(${(x-12*k).toFixed(1)},${(y-14*k).toFixed(1)}) scale(${k.toFixed(3)})" fill="var(--ev)" stroke="var(--ev)"/>`
-   :`<use href="#pp" transform="translate(${(x-12*k).toFixed(1)},${(y-14*k).toFixed(1)}) scale(${k.toFixed(3)})" fill="none" stroke="var(--no)"/>`}
- s.innerHTML=`<defs><g id="pp"><circle cx="12" cy="6.5" r="4.6" stroke-width="1.8" vector-effect="non-scaling-stroke"/><path d="M3.5 26.5v-5.5c0-4.4 3.8-8 8.5-8s8.5 3.6 8.5 8v5.5z" stroke-width="1.8" vector-effect="non-scaling-stroke"/></g></defs>${g}`}
+ const c=best.c,r=Math.ceil(n/c),cw=W/c,rh=Math.min(H/r,best.sz*1.25),sz=Math.min(best.sz,64),ox=(W-c*cw)/2,oy=(H-r*rh)/2,sc=sz/24;
+ const one=flip?{f:'none',st:'var(--no)'}:{f:'var(--ev)',st:'var(--ev)'},rest=flip?{f:'var(--ev)',st:'var(--ev)'}:{f:'none',st:'var(--no)'};
+ let g='',defs='';
+ for(let i=0;i<n;i++){const x=ox+(i%c)*cw+cw/2-12*sc,y=oy+Math.floor(i/c)*rh+rh/2-14*sc,st=i===0?one:rest;
+  const u=`<use href="#pp" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${sc.toFixed(3)})" fill="${st.f}" stroke="${st.st}"/>`;
+  if(i===n-1&&i>0&&frac<0.999){defs+=`<clipPath id="pcut"><rect x="${x.toFixed(1)}" y="${(y-2).toFixed(1)}" width="${(24*sc*frac).toFixed(1)}" height="${(32*sc).toFixed(1)}"/></clipPath>`;
+   g+=`<g opacity=".22">${u}</g><g clip-path="url(#pcut)">${u}</g>`}else g+=u}
+ s.innerHTML=`<defs><g id="pp"><circle cx="12" cy="6.5" r="4.6" stroke-width="1.8" vector-effect="non-scaling-stroke"/><path d="M3.5 26.5v-5.5c0-4.4 3.8-8 8.5-8s8.5 3.6 8.5 8v5.5z" stroke-width="1.8" vector-effect="non-scaling-stroke"/></g>${defs}</defs>${g}`;
+ $('t_cap').innerHTML=flip?`<span><i class="o-fp"></i><b>1</b> unnecessary intervention</span><span><i class="d-tp"></i>at least <b>${fk(many)}</b> people who benefit</span>`
+  :`<span><i class="d-tp"></i><b>1</b> person who benefits</span><span><i class="o-fp"></i>up to <b>${fk(many)}</b> unnecessary interventions accepted</span>`}
 function renderT(){
  const k=T.k,pt=1/(1+k),N=1+k;
  $('t_vk').textContent=k>=1?fk(k)+'×':'1/'+fk(1/k);
  $('t_pt').textContent='pₜ = '+fpt(pt);
- $('t_nfp').textContent=fk(Math.max(0,k));
  $('t_e1').innerHTML=`Odds <b>${k>=1?'1 : '+fk(k):fk(1/k)+' : 1'}</b>: one true positive is worth <b>${fk(k)}</b> false positives. <span class="src">(Vickers et al., 2016)</span>`;
- $('t_e2').innerHTML=`At most <b>${fk(N)}</b> interventions per person who benefits. <span class="src">(Vickers et al., 2016)</span>`;
+ $('t_e2').innerHTML=k>=0.995?`At most <b>${fk(N)}</b> interventions per person who benefits. <span class="src">(Vickers et al., 2016)</span>`:`At least <b>${fk(1/k)}</b> people must benefit for every unnecessary intervention: the harm of intervening outweighs the benefit.`;
  $('t_f').innerHTML=`p<sub>t</sub> = ${fr('harm','harm + benefit')} = ${fr('1',`1 + ${fk(k)}`)} = <span class="res">${fpt(pt)}</span>`;
  $('t_vlo').textContent=f2(T.lo);$('t_vhi').textContent=f2(T.hi);
  for(const b of $('t_pre').children)b.setAttribute('aria-pressed',+b.dataset.lo===T.lo&&+b.dataset.hi===T.hi);
