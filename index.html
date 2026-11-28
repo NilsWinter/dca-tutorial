@@ -576,7 +576,7 @@ function drawPic(){const s=$('t_pic'),W=s.clientWidth,H=s.clientHeight;if(!W)ret
    g+=`<g opacity=".22">${u}</g><g clip-path="url(#pcut)">${u}</g>`}else g+=u}
  s.innerHTML=`<defs><g id="pp"><circle cx="12" cy="6.5" r="4.6" stroke-width="1.8" vector-effect="non-scaling-stroke"/><path d="M3.5 26.5v-5.5c0-4.4 3.8-8 8.5-8s8.5 3.6 8.5 8v5.5z" stroke-width="1.8" vector-effect="non-scaling-stroke"/></g>${defs}</defs>${g}`;
  $('t_cap').innerHTML=flip?`<span><i class="o-fp"></i><b>1</b> unnecessary intervention</span><span><i class="d-tp"></i>at least <b>${fk(many)}</b> people who benefit</span>`
-  :`<span><i class="d-tp"></i><b>1</b> person who benefits</span><span><i class="o-fp"></i>up to <b>${fk(many)}</b> unnecessary interventions accepted</span>`}
+  :`<span><i class="d-tp"></i><b>1</b> person who benefits</span><span><i class="o-fp"></i>up to <b>${fk(many)}</b> unnecessary ${fk(many)==='1'?'intervention':'interventions'} accepted</span>`}
 function renderT(){
  const k=T.k,pt=1/(1+k),N=1+k;
  $('t_vk').textContent=k>=1?fk(k)+'×':'1/'+fk(1/k);
