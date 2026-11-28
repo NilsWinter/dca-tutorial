@@ -289,7 +289,7 @@ footer details p{margin:0 0 8px;overflow-wrap:anywhere}
  </div>
  <section class="card sticky" aria-label="Decision curves of three models">
   <h2>Decision curves</h2>
-  <div class="legend"><span><i style="border-color:var(--c1)"></i>Model 1</span><span><i style="border-color:var(--c2)"></i>Model 2</span><span><i style="border-color:var(--c3)"></i>Model 3</span><span><i style="border-color:var(--ink);border-top-style:dashed"></i>Treat all</span><span><i class="band"></i>Reasonable range (set in Threshold)</span></div>
+  <div class="legend"><span><i style="border-color:var(--c1)"></i>Model 1</span><span><i style="border-color:var(--c2)"></i>Model 2</span><span><i style="border-color:var(--c3)"></i>Model 3</span><span><i style="border-color:var(--ink);border-top-style:dashed"></i>Treat all</span></div>
   <p class="ylab">Net benefit</p>
   <div class="plots" data-view="c"><div class="fig dcaf"><svg id="c_dca" role="img" aria-label="Decision curves"></svg></div></div>
   <h3 style="margin-top:18px">Calibration</h3>
@@ -302,7 +302,7 @@ footer details p{margin:0 0 8px;overflow-wrap:anywhere}
    <div class="row"><label for="c_pt">Threshold p<sub>t</sub></label><input class="thr" type="range" id="c_pt" min="0.01" max="0.99" step="0.01" value="0.33"><output id="c_vpt"></output></div>
    <div class="row"><label for="c_prev">Prevalence π</label><input type="range" id="c_prev" min="0.05" max="0.95" step="0.01" value="0.33"><output id="c_vprev"></output></div>
   </section>
-  <section class="card" aria-label="Net benefit at this threshold"><h2>Net benefit at p<sub>t</sub> = <span id="c_ptl"></span></h2><table class="nbt" id="c_tab"></table><p class="rv" id="c_rv"></p></section>
+  <section class="card" aria-label="Net benefit at this threshold"><h2>Net benefit at p<sub>t</sub> = <span id="c_ptl"></span></h2><table class="nbt" id="c_tab"></table></section>
   <section class="card" id="c_mods"></section>
   <p class="note ins">Miscalibration almost always lowers net benefit. How much depends on the kind and degree of miscalibration and on the threshold (Van Calster &amp; Vickers, 2015). At some thresholds a miscalibrated model even falls below treat all or treat none: using it would be <b>harmful</b>.</p>
  </div>
@@ -473,19 +473,19 @@ $('a_hon').addEventListener('change',e=>{A.hon=e.target.checked;for(const id of[
 // ---------- PART 2: discrimination scenarios ----------
 const PRE={free:{prev:.33,pt:.33,a1:.80,a2:.60,v1:1,v2:1,h1on:false,h2on:false,h1:.02,h2:.02},
  '1a':{prev:.30,pt:.27,a1:.80,a2:.80,v1:1,v2:2.2,h1on:false,h2on:false,h1:.02,h2:.02},
- '1b':{prev:.40,pt:.55,a1:.80,a2:.70,v1:.5,v2:1.6,h1on:false,h2on:false,h1:.02,h2:.02},
- '2':{prev:.20,pt:.08,a1:.80,a2:.70,v1:1,v2:1,h1on:true,h2on:false,h1:.03,h2:.02}};
+ '1b':{prev:.40,pt:.60,a1:.80,a2:.70,v1:.5,v2:1.6,h1on:false,h2on:false,h1:.02,h2:.02},
+ '2':{prev:.20,pt:.10,a1:.80,a2:.70,v1:1,v2:1,h1on:true,h2on:false,h1:.03,h2:.02}};
 const STORY={free:'Compare two models freely: change their AUC, their classification profile and their test harm.',
  '1a':'Two models predict the same clinical outcome, and we want to know which is better suited in practice. Both have the same AUC, so discrimination alone gives no basis for choosing.',
- '1b':'Two models predict the same outcome. The chosen model would decide whether to start an intervention with moderate to high cost, so a reasonable threshold range is 0.5 to 0.6. Model 1 discriminates better than model 2. Without a DCA, you might pick model 1.',
- '2':'We want to avoid missing true positives, e.g. because of severe clinical consequences, so the threshold is low (5% to 10%). Model 1 is more complex and needs hard-to-obtain data, but has a higher AUC than model 2, which uses easy-access data. The classification profile is fixed at 1.0 for both models here, giving symmetric ROC curves.'};
+ '1b':'Two models predict the same outcome. The chosen model would decide whether to start an intervention with moderate to high cost, so a reasonable threshold range is 0.55 to 0.65. Model 1 discriminates better than model 2. Without a DCA, you might pick model 1.',
+ '2':'We want to avoid missing true positives, e.g. because of severe clinical consequences, so the threshold is low (7% to 12%). Model 1 is more complex and needs hard-to-obtain data, but has a higher AUC than model 2, which uses easy-access data. The classification profile is fixed at 1.0 for both models here, giving symmetric ROC curves.'};
 const INFO={'1a':'Both ROC curves enclose the same area, but their shapes differ: the two models differ in <i>how</i> they predict, i.e. in their classification profile.',
  '1b':'The models differ both in the shape of their ROC curves (their classification profiles, as in scenario 1a) and in the area under them (0.80 vs. 0.70).',
  '2':'Accounting for the test harm of model 1: we would subject at most about 30 people to its data collection to find one true positive, if the model were perfect. The reciprocal of 30 is about 0.03.'};
 const INS={free:'With two models of similar classification profile, <b>the model with the higher AUC has net benefit across a wider range of thresholds.</b>',
  '1a':'Both models have the <b>same AUC</b>, but different classification profiles. Model 1 acts as an all-rounder and has higher net benefit at <b>lower thresholds</b>. Model 2 acts as a specialist and keeps higher net benefit at <b>higher thresholds</b>, because it identifies a high-risk subgroup with more certainty. <b>Depending on the clinical context, i.e. the threshold range, a model can be beneficial or even harmful.</b>',
- '1b':'<b>Although model 1 discriminates better, it has lower net benefit in the threshold range 0.5 to 0.6.</b> Model 1 acts as a low-risk specialist, model 2 as a high-risk specialist. For this clinical context, <b>model 2 has higher clinical utility.</b>',
- '2':'Once its test harm is counted, model 1 falls <b>below treating everyone across the 5% to 10% range, despite its higher AUC</b>: using it would be clinically harmful. Model 2 is about as good as treating everyone at 5% and slightly better towards 10%. <b>At such low thresholds, treating everyone is a strong default that any model has to beat.</b>'};
+ '1b':'<b>Although model 1 discriminates better, it has lower net benefit in the threshold range 0.55 to 0.65.</b> Model 1 acts as a low-risk specialist, model 2 as a high-risk specialist. For this clinical context, <b>model 2 has higher clinical utility.</b>',
+ '2':'Once its test harm is counted, model 1 falls <b>below treating everyone across the 7% to 12% range, despite its higher AUC</b>: using it would be clinically harmful. Model 2 is the best strategy across this range, although only slightly better than treating everyone. <b>At such low thresholds, treating everyone is a strong default that any model has to beat.</b>'};
 const B={mode:'free',...PRE.free};
 const PROF='1.0 = balanced all-rounder. Above 1 = high-risk specialist, more confident for high-risk people (suits higher thresholds). Below 1 = low-risk specialist (suits lower thresholds, e.g. screening).';
 for(const k of[1,2])$('b_mod'+k).innerHTML=`<h2 class="mh"><span class="sw-dot" style="background:var(--m${k})"></span>Model ${k}</h2>
@@ -495,7 +495,7 @@ let BR=null;
 function computeB(){const h1=B.h1on?B.h1:0,h2=B.h2on?B.h2:0;
  const m1=simulate(B.a1,B.prev,B.v1,101),m2=simulate(B.a2,B.prev,B.v2,202);
  BR={m1,m2,h1,h2,c1:nbCurve(m1,B.prev,h1),c2:nbCurve(m2,B.prev,h2),k1:m1.k||(m1.k=kde(m1)),k2:m2.k||(m2.k=kde(m2)),r1:m1.r||(m1.r=roc(m1)),r2:m2.r||(m2.r=roc(m2))}}
-const bandB=()=>B.mode==='1b'?[0.5,0.6]:B.mode==='2'?[0.05,0.10]:[T.lo,T.hi];
+const bandB=()=>B.mode==='1b'?[0.55,0.65]:B.mode==='2'?[0.07,0.12]:[T.lo,T.hi];
 function drawB(){if(!BR)return;const R=BR,n1=at(R.m1,B.prev,B.pt,R.h1),n2=at(R.m2,B.prev,B.pt,R.h2),bd=bandB();
  $('b_bandl').textContent=(B.mode==='1b'||B.mode==='2')?'Range from scenario':'Reasonable range (set in Threshold)';
  $('b_rv').innerHTML=rangeBest([{n:'Model 1',v:i=>R.c1[i]},{n:'Model 2',v:i=>R.c2[i]},{n:'Treat all',v:i=>allNB(B.prev,G[i])},{n:'Treat none',v:()=>0}],bd[0],bd[1]);
@@ -536,8 +536,7 @@ function calPts(m){const n=new Array(10).fill(0),sp=new Array(10).fill(0),sy=new
  for(let i=0;i<N;i++){const b=Math.min(9,Math.floor(m.p[i]*10));n[b]++;sp[b]+=m.p[i];sy[b]+=m.y[i]}
  const x=[],y=[];for(let b=0;b<10;b++)if(n[b]){x.push(sp[b]/n[b]);y.push(sy[b]/n[b])}return{x,y}}
 function drawC(){if(!CR)return;const cols=['var(--c1)','var(--c2)','var(--c3)'],nbs=CR.map(r=>at(r.m,C.prev,C.pt,0));
- $('c_rv').innerHTML=rangeBest([...CR.map((r,i)=>({n:'Model '+(i+1),v:j=>r.ys[j]})),{n:'Treat all',v:j=>allNB(C.prev,G[j])},{n:'Treat none',v:()=>0}],T.lo,T.hi);
- drawDCA($('c_dca'),{prev:C.prev,pt:C.pt,band:[T.lo,T.hi],ymin:-0.05,series:CR.map((r,i)=>({ys:r.ys,c:cols[i],at:nbs[i]}))});
+ drawDCA($('c_dca'),{prev:C.prev,pt:C.pt,ymin:-0.05,series:CR.map((r,i)=>({ys:r.ys,c:cols[i],at:nbs[i]}))});
  drawSq($('c_cal'),CR.map((r,i)=>({...calPts(r.m),c:cols[i]})),'Mean predicted risk',true);
  nbTable($('c_tab'),[...nbs.map((v,i)=>({n:`Model ${i+1} <small>(slope ${C.f[i].toFixed(1)})</small>`,v,c:cols[i]})),{n:'Treat all',v:allNB(C.prev,C.pt),c:'var(--ink)'},{n:'Treat none',v:0,c:'var(--mute)'}]);
  $('c_ptl').textContent=f2(C.pt)}
