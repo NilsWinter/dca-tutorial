@@ -93,6 +93,14 @@ table.nbt{width:100%;border-collapse:collapse;font-size:15px}
 .nbt .best td{font-weight:700}.nbt .best td:last-child::before{content:"best  ";font-size:12px;font-weight:600;color:var(--good)}
 .sw-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
 .mh{display:flex;align-items:center;gap:8px}
+.big{font-size:clamp(40px,9vw,60px);line-height:1;font-weight:700;color:var(--thr);font-variant-numeric:tabular-nums;margin:6px 0 4px}
+.eq{display:grid;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.eq li{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px}
+.eq li b{font-variant-numeric:tabular-nums}
+.src{color:var(--mute);font-size:13px;white-space:nowrap}
+ul.pl,ol.pl{margin:0;padding-left:20px;display:grid;gap:10px}ul.pl li,ol.pl li{padding-left:2px}
+.side2{display:grid;gap:18px}
+a.inl{color:var(--model)}
 footer{padding:0 max(5vw,16px) 28px;max-width:1240px;margin:0 auto;font-size:13px;color:var(--mute)}
 footer p{margin:4px 0}footer summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 footer details p{margin:0 0 8px;overflow-wrap:anywhere}
@@ -101,7 +109,7 @@ footer details p{margin:0 0 8px;overflow-wrap:anywhere}
   padding:6px max(5vw,16px) calc(8px + env(safe-area-inset-bottom));border-radius:0;box-shadow:0 -6px 18px rgb(0 0 0/.08)}
  .controls h2{display:none}
  header h1{font-size:28px}header p{font-size:15px}
- nav a{padding:10px 11px;font-size:14px}nav .n{display:none}
+ nav{gap:0}nav a{padding:10px 9px;font-size:14px}nav .n{display:none}
  .dcaf{height:250px}
 }
 @media(min-width:960px){
@@ -119,8 +127,75 @@ footer details p{margin:0 0 8px;overflow-wrap:anywhere}
  <h1>Decision Curve Analysis Tutorial</h1>
  <p>Net benefit weighs the true positives a model finds against the false positives it causes, at the exchange rate set by your decision threshold. Drag the red line, or use the sliders.</p>
  <p class="by">Sarah E.-M. Wellms &amp; Nils R. Winter</p>
- <nav aria-label="Parts"><a href="#single"><span class="n">1 · </span>Single model</a><a href="#discrimination"><span class="n">2 · </span>Discrimination</a><a href="#calibration"><span class="n">3 · </span>Calibration</a></nav>
+ <nav aria-label="Parts"><a href="#threshold"><span class="n">1 · </span>Threshold</a><a href="#single"><span class="n">2 · </span>Single<span class="n"> model</span></a><a href="#discrimination"><span class="n">3 · </span>Discrimination</a><a href="#calibration"><span class="n">4 · </span>Calibration</a></nav>
 </header>
+
+<!-- ========== THRESHOLD ========== -->
+<main class="layout view hide" id="v-threshold">
+ <div class="full">
+  <h2>The threshold probability p<sub>t</sub></h2>
+  <p class="intro">The threshold is the one input to a decision curve that does not come from the data. It is the minimum predicted risk at which you would intervene (Vickers et al., 2019), and it expresses a clinical value judgement: how the benefit of intervening in someone who needs it compares with the harm of intervening in someone who does not.</p>
+ </div>
+ <div class="side2">
+  <section class="card" aria-label="Find your threshold">
+   <h2>Find your threshold</h2>
+   <p style="margin:0 0 6px">How much worse is it to <b>miss</b> someone who would benefit than to intervene <b>unnecessarily</b> in someone who would not?</p>
+   <div class="row" style="grid-template-columns:minmax(0,1fr) 4.2em"><input type="range" id="t_k" min="-1.0986" max="4.5951" step="0.001" value="2.1972" aria-label="How much worse is missing a case"><output id="t_vk"></output></div>
+   <p class="ylab" style="margin:0">Your threshold</p>
+   <div class="big" id="t_pt"></div>
+   <ul class="eq">
+    <li id="t_e1"></li>
+    <li id="t_e2"></li>
+    <li id="t_e3"></li>
+   </ul>
+   <div class="dots" id="t_dots" style="margin-top:14px"></div>
+   <p class="cap" id="t_dcap"></p>
+   <div class="f" style="margin-top:12px;border-top:1px solid var(--line);padding-top:8px" id="t_f"></div>
+   <p class="cap">Why: you intervene when p × benefit ≥ (1 − p) × harm. At p = p<sub>t</sub> both sides are equal, which gives p<sub>t</sub> = harm / (harm + benefit) (Wynants et al., 2019). The odds p<sub>t</sub> / (1 − p<sub>t</sub>) are the exchange rate that net benefit uses to weigh false positives against true positives (Vickers et al., 2016).</p>
+  </section>
+  <section class="card" aria-label="Your range on the decision curve">
+   <h2>Your range on the decision curve</h2>
+   <div class="legend"><span><i style="border-color:var(--model)"></i>Model (AUC 0.80, π from “Single model”)</span><span><i style="border-color:var(--ink);border-top-style:dashed"></i>Treat all</span><span><i style="border-color:var(--mute);border-top-width:1.5px"></i>Treat none</span></div>
+   <p class="ylab">Net benefit</p>
+   <div class="fig dcaf"><svg id="t_dca" role="img" aria-label="Decision curve with threshold range"></svg></div>
+   <p class="verdict" id="t_verdict"></p>
+   <p class="cap">Only the shaded range counts. Outside it, the curve answers questions nobody in this clinical setting would ask.</p>
+  </section>
+ </div>
+ <div class="side2">
+  <section class="card controls" aria-label="Threshold range"><h2>Reasonable range</h2>
+   <div class="row"><label for="t_lo">From p<sub>t</sub></label><input class="thr" type="range" id="t_lo" min="0.01" max="0.98" step="0.01" value="0.05"><output id="t_vlo"></output></div>
+   <div class="row"><label for="t_hi">To p<sub>t</sub></label><input class="thr" type="range" id="t_hi" min="0.02" max="0.99" step="0.01" value="0.20"><output id="t_vhi"></output></div>
+  </section>
+  <section class="card" aria-label="Choosing a range"><h2>Choose a range, not a point</h2>
+   <ul class="pl">
+    <li><b>Start from the decision, not the data.</b> Which intervention follows a positive prediction, what does it gain for those who need it, and what does it cost those who do not? <span class="src">(Vickers et al., 2019)</span></li>
+    <li><b>Use a range.</b> Clinicians and patients weigh harms differently, so you do not need the one correct threshold, only a sense of which thresholds would and would not make sense. <span class="src">(Vickers et al., 2016)</span></li>
+    <li><b>Set the bounds with typical cases.</b> Below the lower bound, hardly anyone would intervene; above the upper bound, hardly anyone would decline. <span class="src">(Vickers et al., 2016)</span></li>
+    <li><b>Fix the range first,</b> then check the net benefit across it. <span class="src">(Vickers et al., 2019)</span></li>
+    <li><b>If no one can name sensible thresholds,</b> predicted risks cannot guide a decision, and there is nothing for a DCA to evaluate. <span class="src">(Vickers et al., 2016)</span></li>
+    <li><b>If the model wins across the whole range,</b> it can be used without knowing each patient's personal threshold. <span class="src">(Vickers et al., 2019)</span></li>
+   </ul>
+  </section>
+  <section class="card" aria-label="Examples"><h2>Examples from psychiatry</h2>
+   <div class="pills" id="t_pre" role="group" aria-label="Example ranges">
+    <button data-lo="0.05" data-hi="0.20">Closer monitoring</button><button data-lo="0.15" data-hi="0.40">Add-on medication</button><button data-lo="0.40" data-hi="0.70">Burdensome intervention</button>
+   </div>
+   <p class="note" id="t_pdesc">Pick an example to set its range.</p>
+   <p class="cap">Illustrative ranges chosen for teaching, not taken from the literature.</p>
+  </section>
+  <section class="card" aria-label="Common mistakes"><h2>Common mistakes</h2>
+   <ol class="pl">
+    <li><b>Picking the threshold where the model looks best.</b> The threshold comes first; the curve is then read at it. <span class="src">(Vickers et al., 2019)</span></li>
+    <li><b>Deriving the threshold from the data,</b> e.g. with the Youden index. Such criteria assume that harms and benefits are equal, and data-driven optimal thresholds vary from sample to sample. <span class="src">(Wynants et al., 2019)</span></li>
+    <li><b>Showing or reading the whole range from 0 to 1.</b> More than half of 50 reviewed DCA studies did not choose an appropriate threshold range. <span class="src">(Capogrosso &amp; Vickers, 2019)</span></li>
+    <li><b>Claiming a useful model when it wins only over a narrow, possibly irrelevant part of the range.</b> <span class="src">(Capogrosso &amp; Vickers, 2019)</span> If the best strategy changes within the reasonable range, the benefit is unproven or limited to some preferences. <span class="src">(Vickers et al., 2019)</span></li>
+    <li><b>Treating the threshold as part of the model.</b> A risk model has no single sensitivity; a suitable threshold depends on the setting and can change over time. <span class="src">(Wynants et al., 2019)</span></li>
+    <li><b>Applying a threshold to a miscalibrated model.</b> A predicted risk of 20% has to mean 20%, otherwise the threshold loses its meaning. <span class="src">(Wynants et al., 2019)</span> See <a class="inl" href="#calibration">Calibration</a>.</li>
+   </ol>
+  </section>
+ </div>
+</main>
 
 <!-- ========== PART 1 ========== -->
 <main class="layout view" id="v-single">
@@ -231,6 +306,7 @@ footer details p{margin:0 0 8px;overflow-wrap:anywhere}
 <footer>
  <p id="foot"></p>
  <details><summary>References</summary>
+  <p>Capogrosso, P., &amp; Vickers, A. J. (2019). A systematic review of the literature demonstrates some errors in the use of decision curve analysis but generally correct interpretation of findings. Med Decis Making, 39(5), 493–498. https://doi.org/10.1177/0272989X19832881</p>
   <p>Baker, S. G., Van Calster, B., &amp; Steyerberg, E. W. (2012). Evaluating a new marker for risk prediction using the test tradeoff: An update. Int J Biostat, 8(1), 1–37. https://doi.org/10.1515/1557-4679.1395</p>
   <p>Baker, S. G., Cook, N. R., Vickers, A., &amp; Kramer, B. S. (2009). Using relative utility curves to evaluate risk prediction. J R Stat Soc A, 172(4), 729–748. https://doi.org/10.1111/j.1467-985X.2009.00592.x</p>
   <p>Steyerberg, E. W., Vickers, A. J., Cook, N. R., et al. (2010). Assessing the performance of prediction models: A framework for traditional and novel measures. Epidemiology, 21(1), 128–138. https://doi.org/10.1097/EDE.0b013e3181c30fb2</p>
@@ -241,6 +317,7 @@ footer details p{margin:0 0 8px;overflow-wrap:anywhere}
   <p>Vickers, A. J., &amp; Elkin, E. B. (2006). Decision curve analysis: A novel method for evaluating prediction models. Med Decis Making, 26(6), 565–574. https://doi.org/10.1177/0272989X06295361</p>
   <p>Vickers, A. J., &amp; Holland, F. (2021). Decision curve analysis to evaluate the clinical benefit of prediction models. Spine J, 21(10), 1643–1648. https://doi.org/10.1016/j.spinee.2021.02.024</p>
   <p>Vickers, A. J., Van Calster, B., &amp; Steyerberg, E. W. (2016). Net benefit approaches to the evaluation of prediction models, molecular markers, and diagnostic tests. BMJ, 352, i6. https://doi.org/10.1136/bmj.i6</p>
+  <p>Wynants, L., van Smeden, M., McLernon, D. J., Timmerman, D., Steyerberg, E. W., &amp; Van Calster, B. (2019). Three myths about risk thresholds for prediction models. BMC Med, 17, 192. https://doi.org/10.1186/s12916-019-1425-3</p>
   <p>Vickers, A. J., Van Calster, B., &amp; Steyerberg, E. W. (2019). A simple, step-by-step guide to interpreting decision curve analysis. Diagn Progn Res, 3(1), 18. https://doi.org/10.1186/s41512-019-0064-7</p>
  </details>
 </footer>
@@ -316,14 +393,17 @@ function drawDCA(s,o){const W=s.clientWidth,Ht=s.clientHeight;if(!W)return;
  const step=(y1-y0)>0.6?0.2:0.1;let g='';
  for(let v=Math.ceil((y0+1e-9)/step)*step;v<=y1+1e-9;v+=step){const vv=Math.round(v*100)/100;
   g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(vv)}" y2="${Y(vv)}" stroke="var(--line)"/><text class="tick" x="${m.l-6}" y="${Y(vv)+4}" text-anchor="end">${vv.toFixed(1)}</text>`}
- const px=X(o.pt),lx=Math.min(Math.max(px,m.l+22),W-m.r-22),id='k'+s.id;
- s.innerHTML=`<defs><clipPath id="${id}"><rect x="${m.l}" y="${t}" width="${iw}" height="${ih}"/></clipPath></defs>${g}
+ const hasPt=o.pt!=null,px=hasPt?X(o.pt):0,lx=Math.min(Math.max(px,m.l+22),W-m.r-22),id='k'+s.id;
+ const band=o.band?`<rect x="${X(o.band[0])}" y="${t}" width="${X(o.band[1])-X(o.band[0])}" height="${ih}" fill="var(--thr)" opacity=".07"/>`:'';
+ const mask=o.band?`<rect x="${m.l}" y="${t}" width="${X(o.band[0])-m.l}" height="${ih}" fill="var(--card)" opacity=".72"/><rect x="${X(o.band[1])}" y="${t}" width="${W-m.r-X(o.band[1])}" height="${ih}" fill="var(--card)" opacity=".72"/>
+ ${o.band.map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="${t}" y2="${t+ih}" stroke="var(--thr)" stroke-width="1.5"/>`).join('')}`:'';
+ s.innerHTML=`<defs><clipPath id="${id}"><rect x="${m.l}" y="${t}" width="${iw}" height="${ih}"/></clipPath></defs>${band}${g}
  <g clip-path="url(#${id})"><line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)" stroke-width="1.5"/>
  <path d="${path(G.map(p=>allNB(o.prev,p)))}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 4"/>
  ${o.series.map(se=>`<path d="${path(se.ys)}" fill="none" stroke="${se.c}" stroke-width="${o.series.length>1?2.4:3}" stroke-linejoin="round"/>`).join('')}</g>
- <line x1="${px}" x2="${px}" y1="${t}" y2="${t+ih}" stroke="var(--thr)" stroke-width="2" stroke-dasharray="5 4"/>
+ ${mask}${hasPt?`<line x1="${px}" x2="${px}" y1="${t}" y2="${t+ih}" stroke="var(--thr)" stroke-width="2" stroke-dasharray="5 4"/>
  ${o.series.map(se=>`<circle cx="${px}" cy="${yy(se.at)}" r="5.5" fill="${se.c}" stroke="var(--bg)" stroke-width="2"/>`).join('')}
- <rect x="${lx-22}" y="${t}" width="44" height="22" rx="11" fill="var(--thr)"/><text x="${lx}" y="${t+15}" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">${f2(o.pt)}</text>
+ <rect x="${lx-22}" y="${t}" width="44" height="22" rx="11" fill="var(--thr)"/><text x="${lx}" y="${t+15}" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">${f2(o.pt)}</text>`:''}
  ${ticksX(X,t+ih+18,W<520)}<text class="axl" x="${m.l+iw/2}" y="${Ht-2}" text-anchor="middle">Threshold probability pₜ</text>`}
 function drawDen(s,pt,P,E,Nn,label){const W=s.clientWidth,Ht=s.clientHeight;if(!W)return;
  const m=mar(W),t=4,b=label?36:22,iw=W-m.l-m.r,ih=Ht-t-b;let mx=1e-9;for(let i=0;i<P.length;i++)mx=Math.max(mx,E[i],Nn[i]);
@@ -457,6 +537,41 @@ $('c_pt').addEventListener('input',e=>{C.pt=+e.target.value;renderC()});
 $('c_prev').addEventListener('input',e=>{C.prev=+e.target.value;renderC()});
 for(const k of[1,2,3])$('c_f'+k).addEventListener('input',e=>{C.f[k-1]=+e.target.value;renderC()});
 
+// ---------- THRESHOLD tab ----------
+const T={k:9,lo:0.05,hi:0.20};
+const PDESC={'0.05-0.2':'<b>Closer monitoring</b> (e.g. extra appointments after a high predicted relapse risk): little burden for those who would not have relapsed, so a modest risk already justifies it.',
+ '0.15-0.4':'<b>Add-on medication</b>: side effects and burden are real but manageable, so a moderate risk is needed.',
+ '0.4-0.7':'<b>Burdensome intervention</b> with substantial side effects or restrictions: only a high risk justifies it.'};
+const fk=x=>x>=9.95?x.toFixed(0):x.toFixed(1);
+function renderT(){
+ const k=T.k,pt=1/(1+k),N=1+k;
+ $('t_vk').textContent=k>=1?fk(k)+'×':'1/'+fk(1/k);
+ $('t_pt').textContent='p\u209C = '+(pt<0.1?pt.toFixed(3):pt.toFixed(2));
+ $('t_e1').innerHTML=k>=1?`Missing someone who would benefit is <b>${fk(k)}×</b> worse than one unnecessary intervention.`:`One unnecessary intervention is <b>${fk(1/k)}×</b> worse than missing someone who would benefit.`;
+ $('t_e2').innerHTML=`Odds <b>${k>=1?'1 : '+fk(k):fk(1/k)+' : 1'}</b>: one true positive is worth <b>${fk(k)}</b> false positives. <span class="src">(Vickers et al., 2016)</span>`;
+ $('t_e3').innerHTML=N>=2?`You would intervene in at most <b>${fk(N)}</b> people to reach one who benefits. <span class="src">(Vickers et al., 2016)</span>`:`You would intervene only if more than half of those treated benefit, i.e. in at most <b>${fk(N)}</b> people per person who benefits.`;
+ const n=Math.round(N);
+ $('t_dots').innerHTML=n<=100?'<i class="d-tp"></i>'+'<i class="d-fp"></i>'.repeat(Math.max(0,n-1)):'';
+ $('t_dcap').textContent=n<=100?`Filled red: the one person who benefits. Dotted blue: up to ${Math.max(0,n-1)} unnecessary interventions you accept for them.`:'';
+ $('t_f').innerHTML=`p<sub>t</sub> = ${fr('harm','harm + benefit')} = ${fr('1',`1 + ${fk(k)}`)} = <span class="res">${pt<0.1?pt.toFixed(3):pt.toFixed(2)}</span>`;
+ $('t_vlo').textContent=f2(T.lo);$('t_vhi').textContent=f2(T.hi);
+ for(const b of $('t_pre').children)b.setAttribute('aria-pressed',+b.dataset.lo===T.lo&&+b.dataset.hi===T.hi);
+ const pd=PDESC[(+T.lo)+'-'+(+T.hi)];$('t_pdesc').innerHTML=pd||'Pick an example to set its range.';
+ drawT()}
+function drawT(){
+ const prev=A.prev,ys=G.map(p=>calcA(prev,p,0).nb);
+ drawDCA($('t_dca'),{prev,pt:null,ymin:-0.05,band:[T.lo,T.hi],series:[{ys,c:'var(--model)',at:0}]});
+ let win=[],tot=0;
+ for(let i=0;i<G.length;i++){const p=G[i];if(p<T.lo-1e-9||p>T.hi+1e-9)continue;tot++;if(ys[i]>Math.max(allNB(prev,p),0)+1e-9)win.push(p)}
+ const v=$('t_verdict');
+ if(tot&&win.length===tot){v.className='verdict v-good';v.textContent=`The model beats treat all and treat none across the whole range ${f2(T.lo)}–${f2(T.hi)}.`}
+ else if(win.length){v.className='verdict v-warn';v.textContent=`The model beats both defaults only between ${f2(win[0])} and ${f2(win[win.length-1])}: across the full range its benefit is unproven.`}
+ else{v.className='verdict v-bad';v.textContent=`The model never beats both defaults in this range.`}}
+$('t_k').addEventListener('input',e=>{T.k=Math.exp(+e.target.value);renderT()});
+$('t_lo').addEventListener('input',e=>{T.lo=+e.target.value;if(T.lo>=T.hi){T.hi=Math.min(0.99,Math.round((T.lo+0.01)*100)/100);$('t_hi').value=T.hi}renderT()});
+$('t_hi').addEventListener('input',e=>{T.hi=+e.target.value;if(T.hi<=T.lo){T.lo=Math.max(0.01,Math.round((T.hi-0.01)*100)/100);$('t_lo').value=T.lo}renderT()});
+for(const b of $('t_pre').children)b.addEventListener('click',()=>{T.lo=+b.dataset.lo;T.hi=+b.dataset.hi;$('t_lo').value=T.lo;$('t_hi').value=T.hi;renderT()});
+
 // ---------- threshold dragging ----------
 const VIEW={a:{S:A,inp:'a_pt',r:renderA},b:{S:B,inp:'b_pt',r:()=>{textB();drawB()}},c:{S:C,inp:'c_pt',r:()=>{$('c_vpt').textContent=f2(C.pt);drawC()}}};
 for(const pl of document.querySelectorAll('.plots')){const V=VIEW[pl.dataset.view];let drag=false;
@@ -468,14 +583,14 @@ for(const pl of document.querySelectorAll('.plots')){const V=VIEW[pl.dataset.vie
  const stop=()=>{drag=false};pl.addEventListener('pointerup',stop);pl.addEventListener('pointercancel',stop)}
 
 // ---------- routing, control bar ----------
-const ROUTES={single:'v-single',discrimination:'v-discrimination',calibration:'v-calibration'};
-let cur='single';
-const FOOT={single:'Part 1 curves are computed exactly from a binormal model with equal variances (AUC fixed at 0.80), so they carry no sampling noise.',
+const ROUTES={threshold:'v-threshold',single:'v-single',discrimination:'v-discrimination',calibration:'v-calibration'};
+let cur='threshold';
+const FOOT={threshold:'Sources for each statement are given in brackets; full references below.',single:'Part 1 curves are computed exactly from a binormal model with equal variances (AUC fixed at 0.80), so they carry no sampling noise.',
  discrimination:'Part 2 simulates 5,000 people per model (binormal scores, logistic regression); a fixed random seed keeps the curves stable.',
  calibration:'Part 3 simulates 5,000 people (AUC 0.80) and recalibrates the same predictions three ways.'};
 function fitBar(){const c=document.querySelector('#'+ROUTES[cur]+' .controls');document.body.style.paddingBottom=c&&getComputedStyle(c).position==='fixed'?c.offsetHeight+'px':'0'}
-function drawCur(){if(cur==='single')drawA();else if(cur==='discrimination')drawB();else drawC()}
-function route(){const h=location.hash.slice(1);cur=ROUTES[h]?h:'single';
+function drawCur(){if(cur==='threshold')drawT();else if(cur==='single')drawA();else if(cur==='discrimination')drawB();else drawC()}
+function route(){const h=location.hash.slice(1);cur=ROUTES[h]?h:'threshold';
  for(const[k,id]of Object.entries(ROUTES))$(id).classList.toggle('hide',k!==cur);
  for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+cur),a.getAttribute('href')==='#'+cur&&a.setAttribute('aria-current','page');
  $('foot').textContent=FOOT[cur];
@@ -493,7 +608,7 @@ try{const t=localStorage.getItem('dca-theme');if(t==='dark'||t==='light')root.da
 tb.addEventListener('click',()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('dca-theme',t)}catch(e){}paintBtn()});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintBtn);
 paintBtn();
-uiB();renderA();route();
+uiB();renderA();renderT();route();
 }
 </script>
 </body>
