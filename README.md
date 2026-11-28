@@ -1,4 +1,4 @@
-# DCA Visualizer
+# DCA Tutorial
 
 Interactive tutorial on Decision Curve Analysis. Runs entirely in the browser (single `index.html`, no build step, no server).
 
