@@ -22,7 +22,10 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
-header{background:var(--field);padding:clamp(20px,4vw,44px) max(5vw,16px) 0}
+header{position:relative;background:var(--field);padding:clamp(20px,4vw,44px) max(5vw,16px) 0}
+header h1{padding-right:56px}
+.themebtn{position:absolute;top:clamp(14px,3vw,36px);right:max(5vw,16px);width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0/.12)}
+.themebtn svg{width:22px;height:22px}
 header h1{margin:0 0 6px;font-size:clamp(28px,5vw,44px);line-height:1.05;font-weight:700;text-wrap:balance}
 header p{margin:0;max-width:66ch}
 .by{font-size:13px;margin-top:8px!important;opacity:.8}
@@ -112,6 +115,7 @@ footer details p{margin:0 0 8px;overflow-wrap:anywhere}
 </head>
 <body>
 <header>
+ <button class="themebtn" id="themebtn" type="button" aria-label="Switch to dark mode"></button>
  <h1>Decision Curve Analysis Tutorial</h1>
  <p>Net benefit weighs the true positives a model finds against the false positives it causes, at the exchange rate set by your decision threshold. Drag the red line, or use the sliders.</p>
  <p class="by">Sarah E.-M. Wellms &amp; Nils R. Winter</p>
@@ -383,8 +387,8 @@ $('a_hon').addEventListener('change',e=>{A.hon=e.target.checked;for(const id of[
 // ---------- PART 2: discrimination scenarios (logic as in the Streamlit app) ----------
 const PRE={free:{prev:.33,pt:.33,a1:.80,a2:.60,v1:1,v2:1,h1on:false,h2on:false,h1:.02,h2:.02},
  '1a':{prev:.30,pt:.27,a1:.80,a2:.80,v1:1,v2:2.2,h1on:false,h2on:false,h1:.02,h2:.02},
- '1b':{prev:.40,pt:.50,a1:.80,a2:.70,v1:.5,v2:1.6,h1on:false,h2on:false,h1:.02,h2:.02},
- '2':{prev:.20,pt:.05,a1:.80,a2:.70,v1:1,v2:1,h1on:true,h2on:false,h1:.03,h2:.02}};
+ '1b':{prev:.40,pt:.55,a1:.80,a2:.70,v1:.5,v2:1.6,h1on:false,h2on:false,h1:.02,h2:.02},
+ '2':{prev:.20,pt:.08,a1:.80,a2:.70,v1:1,v2:1,h1on:true,h2on:false,h1:.03,h2:.02}};
 const STORY={free:'Compare two models freely: change their AUC, their classification profile and their test harm.',
  '1a':'Two models predict the same clinical outcome, and we want to know which is better suited in practice. Both have the same AUC, so discrimination alone gives no basis for choosing.',
  '1b':'Two models predict the same outcome. The chosen model would decide whether to start an intervention with moderate to high cost, so a reasonable threshold range is 0.5 to 0.6. Model 1 discriminates better than model 2. Without a DCA, you might pick model 1.',
@@ -395,7 +399,7 @@ const INFO={'1a':'Both ROC curves enclose the same area, but their shapes differ
 const INS={free:'With two models of similar classification profile, <b>the model with the higher AUC has net benefit across a wider range of thresholds.</b>',
  '1a':'Both models have the <b>same AUC</b>, but different classification profiles. Model 1 acts as an all-rounder and has higher net benefit at <b>lower thresholds</b>. Model 2 acts as a specialist and keeps higher net benefit at <b>higher thresholds</b>, because it identifies a high-risk subgroup with more certainty. <b>Depending on the clinical context, i.e. the threshold range, a model can be beneficial or even harmful.</b>',
  '1b':'<b>Although model 1 discriminates better, it has lower net benefit in the threshold range 0.5 to 0.6.</b> Model 1 acts as a low-risk specialist, model 2 as a high-risk specialist. For this clinical context, <b>model 2 has higher clinical utility.</b>',
- '2':'Once its test harm is counted, model 1 is <b>clinically harmful in the chosen threshold range, despite its higher AUC</b>. Model 2 has the higher net benefit there and beats both default strategies.'};
+ '2':'Once its test harm is counted, model 1 falls <b>below treating everyone across the 5% to 10% range, despite its higher AUC</b>: using it would be clinically harmful. Model 2 is about as good as treating everyone at 5% and slightly better towards 10%. <b>At such low thresholds, treating everyone is a strong default that any model has to beat.</b>'};
 const B={mode:'free',...PRE.free};
 const PROF='1.0 = balanced all-rounder. Above 1 = high-risk specialist, more confident for high-risk people (suits higher thresholds). Below 1 = low-risk specialist (suits lower thresholds, e.g. screening).';
 for(const k of[1,2])$('b_mod'+k).innerHTML=`<h2 class="mh"><span class="sw-dot" style="background:var(--m${k})"></span>Model ${k}</h2>
@@ -480,6 +484,15 @@ function route(){const h=location.hash.slice(1);cur=ROUTES[h]?h:'single';
 addEventListener('hashchange',route);
 const roFig=new ResizeObserver(()=>drawCur());for(const f of document.querySelectorAll('.fig'))roFig.observe(f);
 const roBar=new ResizeObserver(fitBar);for(const c of document.querySelectorAll('.controls'))roBar.observe(c);
+const root=document.documentElement,tb=$('themebtn');
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+function paintBtn(){const d=isDark();tb.innerHTML=d?SUN:MOON;tb.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')}
+try{const t=localStorage.getItem('dca-theme');if(t==='dark'||t==='light')root.dataset.theme=t}catch(e){}
+tb.addEventListener('click',()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('dca-theme',t)}catch(e){}paintBtn()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintBtn);
+paintBtn();
 uiB();renderA();route();
 }
 </script>
